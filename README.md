@@ -25,6 +25,8 @@ ws, err := webserver.NewServer(
 )
 ```
 
+Рабочий пример с четырьмя ручками, middleware и тестом — в папке [`example/`](example/).
+
 Опции: `WithWriteTimeout` (30 секунд), `WithMaxBodyBytes` (1 МиБ), `WithInternalErrorMessage`, `WithPatternMW`, `WithGlobalMW`, `WithFallback`.
 
 `/health` отвечает 200, пока процесс жив: по нему панель понимает, что сервис запущен.

@@ -1,0 +1,163 @@
+openapi: "3.0.3"
+info:
+  title: Notes API
+  version: "1.0.0"
+
+tags:
+  - name: notes
+    description: Заметки в памяти процесса — пример четырёх ручек на go-webserver
+
+paths:
+  /api/v1/notes.create:
+    post:
+      operationId: notesCreatePost
+      summary: Создать заметку.
+      tags: [ notes ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoteCreateRequest'
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Note'
+        400:
+          description: Неверный запрос
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JSendError'
+
+  /api/v1/notes.list:
+    get:
+      operationId: notesList
+      summary: Последние заметки, новые сверху.
+      tags: [ notes ]
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          description: Сколько заметок вернуть, от 1 до 100; без параметра — 20.
+          schema:
+            type: integer
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoteList'
+        400:
+          description: Неверный запрос
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JSendError'
+
+  /api/v1/notes.get:
+    get:
+      operationId: notesGet
+      summary: Заметка по номеру.
+      tags: [ notes ]
+      parameters:
+        - name: id
+          in: query
+          required: true
+          description: Номер заметки.
+          schema:
+            type: integer
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Note'
+        400:
+          description: Неверный запрос
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JSendError'
+        404:
+          description: Заметки нет
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JSendError'
+
+  /api/v1/notes.remove:
+    delete:
+      operationId: notesRemoveDelete
+      summary: Удалить заметку. Нужен заголовок X-Api-Key.
+      tags: [ notes ]
+      parameters:
+        - name: id
+          in: query
+          required: true
+          description: Номер заметки.
+          schema:
+            type: integer
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Note'
+        400:
+          description: Неверный запрос
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JSendError'
+        404:
+          description: Заметки нет
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JSendError'
+
+components:
+  schemas:
+    JSendError:
+      type: object
+      required: [ status, message ]
+      properties:
+        status:
+          type: string
+          enum: [ error ]
+        message:
+          type: string
+          description: Текст для человека.
+
+    NoteCreateRequest:
+      type: object
+      required: [ text ]
+      properties:
+        text:
+          type: string
+          description: Текст заметки, от 1 до 200 знаков.
+
+    Note:
+      type: object
+      required: [ id, text ]
+      properties:
+        id:
+          type: integer
+        text:
+          type: string
+
+    NoteList:
+      type: object
+      required: [ items ]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Note'

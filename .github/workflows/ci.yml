@@ -29,3 +29,13 @@ jobs:
 
       - name: Тесты
         run: go test ./...
+
+      # Пример — отдельный модуль: он проверяет библиотеку так, как её подключает сервис, вместе с go tool codegen.
+      - name: Пример собирается и его сгенерированный код свежий
+        working-directory: example
+        run: |
+          rm -rf internal/generated
+          make codegen
+          [ -z "$(git status --porcelain -- .)" ] || { echo "сгенерированный код примера устарел: make codegen в example/, результат закоммитить"; git status --short -- .; exit 1; }
+          go vet ./...
+          go test ./...
